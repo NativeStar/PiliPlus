@@ -74,6 +74,7 @@ abstract final class Pref {
   static set blackMids(Set<int> blackMidsSet) {
     _localCache.put(LocalCacheKey.blackMids, blackMidsSet);
   }
+
   static Set<int> get starUsers {
     final result = _localCache.get(LocalCacheKey.starUsers);
     if (result == null) {
@@ -81,10 +82,11 @@ abstract final class Pref {
     }
     return Set<int>.from(result);
   }
-  static set starUsers(Set<int> starUserMids){
-    _localCache.put(LocalCacheKey.starUsers, starUserMids);
 
+  static set starUsers(Set<int> starUserMids) {
+    _localCache.put(LocalCacheKey.starUsers, starUserMids);
   }
+
   static RuleFilter get danmakuFilterRule => _localCache.get(
     LocalCacheKey.danmakuFilterRules,
     defaultValue: RuleFilter.empty(),

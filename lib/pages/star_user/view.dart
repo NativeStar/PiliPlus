@@ -1,19 +1,19 @@
 import 'package:PiliPlus/common/skeleton/msg_feed_top.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
-import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
+import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
+import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/http/loading_state.dart';
+import 'package:PiliPlus/http/member.dart';
 import 'package:PiliPlus/models/common/image_type.dart';
 import 'package:PiliPlus/models_new/fans/list.dart';
 import 'package:PiliPlus/pages/share/view.dart' show UserModel;
-import 'package:PiliPlus/services/account_service.dart';
 import 'package:PiliPlus/utils/grid.dart';
-import 'package:flutter/material.dart'
-    hide SliverGridDelegateWithMaxCrossAxisExtent;
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
-import 'package:PiliPlus/utils/storage_pref.dart';
-import 'package:PiliPlus/http/member.dart';
-import 'package:PiliPlus/models/member/info.dart';
+import 'package:material_ui/material_ui.dart'
+    hide SliverGridDelegateWithMaxCrossAxisExtent;
 
 class StarUserPage extends StatefulWidget {
   const StarUserPage({
@@ -30,7 +30,7 @@ class StarUserPage extends StatefulWidget {
 }
 
 class _StarUserPageState extends State<StarUserPage> {
-  List<FansItemModel> _items = [];
+  List<FansItemModel> _items = <FansItemModel>[];
   bool _isLoading = true;
 
   @override
@@ -45,37 +45,44 @@ class _StarUserPageState extends State<StarUserPage> {
       _items = [];
     });
 
-    final Set<int> starredMids = Pref.starUsers;
-    List<FansItemModel> resolvedItems = [];
+    final starredMids = Pref.starUsers;
+    final resolvedItems = <FansItemModel>[];
 
     // 通过哔哩哔哩API获取用户真实信息（包括个性签名）
     for (int eachMid in starredMids) {
       try {
         final result = await MemberHttp.memberInfo(mid: eachMid);
-        if (result.isSuccess) {
-          final MemberInfoModel userInfo = result.data;
-          resolvedItems.add(FansItemModel(
-            mid: userInfo.mid ?? eachMid,
-            uname: userInfo.name ?? 'User $eachMid',
-            face: userInfo.face ?? 'https://static.hdslb.com/images/member/noface.gif',
-            sign: userInfo.sign ?? '这个人很懒，什么都没有写~',
-          ));
+        if (result case Success(:final response)) {
+          resolvedItems.add(
+            FansItemModel(
+              mid: response.mid ?? eachMid,
+              uname: response.name ?? 'User $eachMid',
+              face:
+                  response.face ??
+                  'https://static.hdslb.com/images/member/noface.gif',
+              sign: response.sign ?? '这个人很懒，什么都没有写~',
+            ),
+          );
         } else {
-          resolvedItems.add(FansItemModel(
+          resolvedItems.add(
+            FansItemModel(
+              mid: eachMid,
+              uname: 'User $eachMid',
+              face: 'https://static.hdslb.com/images/member/noface.gif',
+              sign:
+                  '用户信息获取失败: ${result.toString().isEmpty ? '未知错误' : result}',
+            ),
+          );
+        }
+      } catch (_) {
+        resolvedItems.add(
+          FansItemModel(
             mid: eachMid,
             uname: 'User $eachMid',
             face: 'https://static.hdslb.com/images/member/noface.gif',
-            sign: '用户信息获取失败: ${result.toString().isEmpty ? '未知错误' : result}',
-          ));
-        }
-      } catch (e) {
-        print("获取用户信息失败 mid: $eachMid, 错误: $e");
-        resolvedItems.add(FansItemModel(
-          mid: eachMid,
-          uname: 'User $eachMid',
-          face: 'https://static.hdslb.com/images/member/noface.gif',
-          sign: '网络错误，无法获取用户信息',
-        ));
+            sign: '网络错误，无法获取用户信息',
+          ),
+        );
       }
     }
 
@@ -87,9 +94,9 @@ class _StarUserPageState extends State<StarUserPage> {
     }
   }
 
-  Future<void> _removeUserFromStars(int indexInList, int userMid) async {
-    final Set<int> currentStars = Pref.starUsers;
-    bool removed = currentStars.remove(userMid);
+  void _removeUserFromStars(int indexInList, int userMid) {
+    final currentStars = Pref.starUsers;
+    final removed = currentStars.remove(userMid);
     if (removed) {
       Pref.starUsers = currentStars;
       if (mounted) {
@@ -97,18 +104,18 @@ class _StarUserPageState extends State<StarUserPage> {
           _items.removeAt(indexInList);
         });
       }
-      SmartDialog.showToast("已移除");
+      SmartDialog.showToast('已移除');
     } else {
-      SmartDialog.showToast("移除失败");
+      SmartDialog.showToast('移除失败');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return SimpleScaffold(
       appBar: widget.mid != null
           ? null
-          : AppBar(title: const Text("收藏的用户")),
+          : AppBar(title: const Text('收藏的用户')),
       body: SafeArea(
         bottom: false,
         child: refreshIndicator(
@@ -159,14 +166,17 @@ class _StarUserPageState extends State<StarUserPage> {
                   color: Theme.of(context).disabledColor,
                 ),
                 const SizedBox(height: 16),
-                Text(
+                const Text(
                   '还没有收藏的用户',
-                  style: TextStyle(fontSize: 16, color: Theme.of(context).disabledColor),
+                  style: TextStyle(fontSize: 16),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   '在用户个人页面点击收藏按钮即可添加',
-                  style: TextStyle(fontSize: 14, color: Theme.of(context).disabledColor.withOpacity(0.7)),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                 ),
               ],
             ),

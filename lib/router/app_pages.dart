@@ -178,6 +178,6 @@ class Routes {
     GetPage(name: '/ssWeb', page: () => const MemberSSWeb()),
     GetPage(name: '/memberGuard', page: () => const MemberGuard()),
     GetPage(name: '/bubble', page: () => const BubblePage()),
-    GetPage(name: '/starUser', page: ()=>const StarUserPage())
+    GetPage(name: '/starUser', page: () => const StarUserPage()),
   ];
 }

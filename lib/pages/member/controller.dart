@@ -17,8 +17,6 @@ import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/extension/nested_scroll_ext.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/share_utils.dart';
-import 'package:PiliPlus/utils/storage.dart';
-import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart'
     show ExtendedNestedScrollViewState;
@@ -214,10 +212,10 @@ class MemberController extends CommonDataController<SpaceData, SpaceData?>
   void shareUser() {
     ShareUtils.shareText('https://space.bilibili.com/$mid');
   }
-  void addToStarUser(int mid){
-    Set<int> starUsers = GStorage.localCache.get(LocalCacheKey.starUsers)?.toSet() ?? <int>{};
-    starUsers.add(mid);
-    GStorage.localCache.put(LocalCacheKey.starUsers, starUsers);
+
+  void addToStarUser(int mid) {
+    final starUsers = Pref.starUsers..add(mid);
+    Pref.starUsers = starUsers;
     SmartDialog.showToast('收藏成功');
   }
 
