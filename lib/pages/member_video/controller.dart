@@ -71,17 +71,18 @@ class MemberVideoCtr
   bool isLoadPrevious = false;
   bool? hasPrev;
 
+  @override
   GlobalKey<RefreshIndicatorState>? refreshKey;
 
   @override
-  Future<void> onRefresh() async {
+  Future<void> onRefresh() {
     isLoadPrevious = false;
     firstAid = null;
     lastAid = null;
     next = null;
     isEnd = false;
     page = 0;
-    await queryData();
+    return queryData();
   }
 
   @override
@@ -185,7 +186,7 @@ class MemberVideoCtr
             bvid: bvid,
             cid: cid,
             dimension: res!.dimension,
-            title: res.title,
+            // title: res.title,
             extraArguments: {
               'sourceType': SourceType.archive,
               'mediaId': seasonId ?? seriesId ?? mid,
